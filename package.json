@@ -1,0 +1,33 @@
+{
+  "name": "calculadora-javascript",
+  "version": "1.0.0",
+  "description": "Una calculadora completa en JavaScript con tests y interfaz web",
+  "main": "calculator.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": [
+    "calculator",
+    "javascript",
+    "testing",
+    "jest"
+  ],
+  "author": "Tu Nombre",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "calculator.js"
+    ],
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ]
+  }
+}

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 320px;
+        }
+
+        .display {
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: right;
+            font-size: 2em;
+            font-weight: 300;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            overflow: hidden;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 1.2em;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.operator {
+            background: rgba(255, 165, 0, 0.8);
+        }
+
+        .btn.operator:hover {
+            background: rgba(255, 165, 0, 1);
+        }
+
+        .btn.equals {
+            background: rgba(0, 128, 0, 0.8);
+            grid-column: span 2;
+        }
+
+        .btn.equals:hover {
+            background: rgba(0, 128, 0, 1);
+        }
+
+        .btn.clear {
+            background: rgba(255, 69, 0, 0.8);
+        }
+
+        .btn.clear:hover {
+            background: rgba(255, 69, 0, 1);
+        }
+
+        .btn.delete {
+            background: rgba(128, 128, 128, 0.8);
+        }
+
+        .btn.delete:hover {
+            background: rgba(128, 128, 128, 1);
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+        .history {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9em;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .history h3 {
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @media (max-width: 400px) {
+            .calculator {
+                width: 280px;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 15px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="btn clear" onclick="clearCalculator()">C</button>
+            <button class="btn delete" onclick="deleteLastDigit()">⌫</button>
+            <button class="btn operator" onclick="chooseOperation('^')">^</button>
+            <button class="btn operator" onclick="chooseOperation('/')">/</button>
+            
+            <button class="btn" onclick="appendDigit(7)">7</button>
+            <button class="btn" onclick="appendDigit(8)">8</button>
+            <button class="btn" onclick="appendDigit(9)">9</button>
+            <button class="btn operator" onclick="chooseOperation('*')">×</button>
+            
+            <button class="btn" onclick="appendDigit(4)">4</button>
+            <button class="btn" onclick="appendDigit(5)">5</button>
+            <button class="btn" onclick="appendDigit(6)">6</button>
+            <button class="btn operator" onclick="chooseOperation('-')">-</button>
+            
+            <button class="btn" onclick="appendDigit(1)">1</button>
+            <button class="btn" onclick="appendDigit(2)">2</button>
+            <button class="btn" onclick="appendDigit(3)">3</button>
+            <button class="btn operator" onclick="chooseOperation('+')">+</button>
+            
+            <button class="btn zero" onclick="appendDigit(0)">0</button>
+            <button class="btn" onclick="setDecimal()">.</button>
+            <button class="btn equals" onclick="compute()">=</button>
+        </div>
+        
+        <div class="history">
+            <h3>Historial</h3>
+            <div id="history"></div>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+    <script>
+        const calculator = new Calculator();
+        const display = document.getElementById('display');
+        const history = document.getElementById('history');
+        let calculationHistory = [];
+
+        function updateDisplay() {
+            display.textContent = calculator.updateDisplay();
+        }
+
+        function appendDigit(digit) {
+            calculator.appendDigit(digit);
+            updateDisplay();
+        }
+
+        function chooseOperation(operation) {
+            calculator.chooseOperation(operation);
+            updateDisplay();
+        }
+
+        function compute() {
+            const previousValue = calculator.previousValue;
+            const operation = calculator.operation;
+            const currentValue = calculator.currentValue;
+            
+            calculator.compute();
+            updateDisplay();
+            
+            if (previousValue !== null && operation !== null) {
+                const calculation = `${previousValue} ${operation} ${currentValue} = ${calculator.currentValue}`;
+                calculationHistory.unshift(calculation);
+                updateHistory();
+            }
+        }
+
+        function clearCalculator() {
+            calculator.clear();
+            updateDisplay();
+        }
+
+        function deleteLastDigit() {
+            calculator.deleteLastDigit();
+            updateDisplay();
+        }
+
+        function setDecimal() {
+            calculator.setDecimal();
+            updateDisplay();
+        }
+
+        function updateHistory() {
+            history.innerHTML = '';
+            calculationHistory.slice(0, 5).forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.textContent = item;
+                history.appendChild(historyItem);
+            });
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                appendDigit(parseInt(key));
+            } else if (key === '+') {
+                chooseOperation('+');
+            } else if (key === '-') {
+                chooseOperation('-');
+            } else if (key === '*') {
+                chooseOperation('*');
+            } else if (key === '/') {
+                chooseOperation('/');
+            } else if (key === '^') {
+                chooseOperation('^');
+            } else if (key === 'Enter' || key === '=') {
+                compute();
+            } else if (key === 'Escape') {
+                clearCalculator();
+            } else if (key === 'Backspace') {
+                deleteLastDigit();
+            } else if (key === '.') {
+                setDecimal();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
